@@ -5,7 +5,7 @@
   <p>
     <a href="https://github.com/rouing/doorking-docker-dev/tags"><img src="https://img.shields.io/github/v/tag/rouing/doorking-docker-dev?style=flat-square&label=version&color=0078D4" alt="Version" /></a>
     <a href="#architecture--same-origin-routing"><img src="https://img.shields.io/badge/submodules-api%20%C2%B7%20web--ui%20%C2%B7%20mcp-0078D4?style=flat-square&logo=git&logoColor=white" alt="Submodules" /></a>
-    <a href="https://github.com/rouing/doorking-docker-dev/commits/main"><img src="https://img.shields.io/github/last-commit/rouing/doorking-docker-dev?style=flat-square&color=555555" alt="Last Commit" /></a>
+    <a href="https://github.com/rouing/doorking-docker-dev/commits/main"><img src="https://img.shields.io/github/last-commit/rouing/doorking-docker-dev?style=flat-square&color=2EA44F" alt="Last Commit" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/rouing/doorking-docker-dev?style=flat-square&color=blue" alt="License: MIT" /></a>
   </p>
   <p>
