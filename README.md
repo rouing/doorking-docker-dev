@@ -1,4 +1,22 @@
-# DoorKing Gate Manager — Build-from-Source Docker Stack (`doorking-docker-dev`)
+<div align="center">
+  <img src="docs/icon.png" alt="DoorKing Gate Manager" width="96" />
+  <h1>DoorKing Gate Manager — Docker Stack (Build from Source)</h1>
+  <p><em>Build-from-source Docker Compose stack tracking <code>api</code>, <code>web-ui</code>, and <code>mcp</code> as Git submodules with PostgreSQL 18 and Caddy 2 (Post-Quantum TLS 1.3).</em></p>
+
+  <p>
+    <a href="https://github.com/rouing/doorking-docker-dev/commits/main"><img src="https://img.shields.io/github/last-commit/rouing/doorking-docker-dev?style=flat-square&color=0078D4" alt="Last Commit" /></a>
+    <a href="#architecture--same-origin-routing"><img src="https://img.shields.io/badge/submodules-api%20%C2%B7%20web--ui%20%C2%B7%20mcp-0078D4?style=flat-square&logo=git&logoColor=white" alt="Submodules" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/rouing/doorking-docker-dev?style=flat-square&color=blue" alt="License" /></a>
+  </p>
+  <p>
+    <img src="https://img.shields.io/badge/Docker%20Compose-v2-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose v2" />
+    <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 18" />
+    <img src="https://img.shields.io/badge/Caddy-2%20%C2%B7%20PQ%20TLS%201.3-1F88C0?style=flat-square&logo=caddy&logoColor=white" alt="Caddy 2" />
+    <img src="https://img.shields.io/badge/Build-From%20Source-555555?style=flat-square" alt="Build From Source" />
+  </p>
+</div>
+
+---
 
 Build-from-source Docker Compose deployment stack for DoorKing Gate Manager. It tracks [`doorking-api`](https://github.com/rouing/doorking-api), [`doorking-webui`](https://github.com/rouing/doorking-webui), and [`doorking-mcp`](https://github.com/rouing/doorking-mcp) as Git submodules and builds their container images locally alongside PostgreSQL 18 (`postgres:18-alpine`) and Caddy 2.10+ (`caddy:2-alpine`).
 
@@ -65,7 +83,7 @@ cp .env.example .env && chmod 600 .env
 Edit `.env` and set at minimum `POSTGRES_PASSWORD`, `PUBLIC_HOST`, and optionally `PUBLIC_IP` (for apex `A`/`AAAA` custom domain verification):
 
 ```dotenv
-POSTGRES_PASSWORD=replace-with-a-strong-random-password
+POSTGRES_PASSWORD=change-me-to-a-long-random-password
 PUBLIC_HOST=gate.example.com
 PUBLIC_IP=203.0.113.10
 TZ=America/Chicago
@@ -92,20 +110,20 @@ All environment variables supported in `.env.example`:
 | Variable | Default in `docker-compose.yml` | Description |
 |----------|---------------------------------|-------------|
 | `POSTGRES_PASSWORD` | *(required)* | Password for the PostgreSQL `doorking` role (passed to `api` via discrete `PGHOST`/`PGPORT`/`PGDATABASE`/`PGUSER`/`PGPASSWORD` variables so any special characters work without URL-encoding; `DATABASE_URL` remains supported for external/managed PostgreSQL). `docker compose` exits with an error if unset. |
-| `PUBLIC_HOST` | `localhost` | Primary public hostname (without scheme) used for HTTPS certificates, WebAuthn RP ID, OIDC SSO callbacks, and MCP OAuth URLs (`MCP_PUBLIC_URL=https://${PUBLIC_HOST}`). |
-| `PUBLIC_IP` | *(empty)* | Public IPv4/IPv6 address of this host (e.g., `203.0.113.10`); automatically populates `server.customDomains.aTargets` for single-host apex `A`/`AAAA` custom domain DNS verification. |
-| `CUSTOM_DOMAINS_ENABLED` | `true` | Enable per-gate custom domain bindings (`gate_domains`) and **System Settings → Custom Domain** (`true` / `false`). |
-| `CUSTOM_DOMAIN_CNAME_TARGET` | *(defaults to `PUBLIC_HOST`)* | Optional override for the expected CNAME target hostname checked during per-gate custom domain DNS verification (defaults to `PUBLIC_HOST`). |
-| `CUSTOM_DOMAIN_A_TARGETS` | *(defaults to `PUBLIC_IP`)* | Optional comma-separated IPv4/IPv6 addresses allowed for apex/A/AAAA custom domain DNS verification on multi-IP or load-balanced deployments (overrides `PUBLIC_IP` when set). |
-| `CUSTOM_DOMAIN_REQUIRE_TXT` | `true` | Require `_doorking-verify.<domain>` DNS TXT ownership verification (`doorking-verify=<token>`) before promoting a custom domain to `verified`. |
+| `PUBLIC_HOST` | `localhost` | Primary public hostname (without scheme) used for outgoing email links, HTTPS certificates, WebAuthn RP ID, OIDC SSO callbacks, and MCP OAuth URLs (`MCP_PUBLIC_URL=https://${PUBLIC_HOST}`). |
 | `CADDY_SITE` | `${PUBLIC_HOST:-localhost}` | Optional override for the site address block in `Caddyfile` (defaults to `PUBLIC_HOST` for automatic Let's Encrypt HTTPS). Set to `:80` when running behind an upstream TLS-terminating reverse proxy. |
-| `MCP_PUBLIC_URL` | `https://${PUBLIC_HOST:-localhost}` | Explicit external HTTPS issuer URL advertised by the `mcp` service in `/.well-known/oauth-*` metadata. |
+| `MCP_PUBLIC_URL` | `https://${PUBLIC_HOST:-localhost}` | Optional explicit external HTTPS issuer URL advertised by the `mcp` service in `/.well-known/oauth-*` metadata. |
+| `CUSTOM_DOMAINS_ENABLED` | `true` | Enable per-gate custom domain bindings (`gate_domains`) and **System Settings → Custom Domain** (`true` / `false`). |
+| `PUBLIC_IP` | *(empty)* | Public IPv4/IPv6 address of this host (e.g., `203.0.113.10`); automatically populates `server.customDomains.aTargets` for single-host apex `A`/`AAAA` custom domain DNS verification. |
+| `CUSTOM_DOMAIN_CNAME_TARGET` | *(defaults to `PUBLIC_HOST`)* | Optional override for the expected CNAME target hostname checked during per-gate custom domain DNS verification (defaults to `PUBLIC_HOST`). |
+| `CUSTOM_DOMAIN_A_TARGETS` | *(defaults to `PUBLIC_IP`)* | Optional comma-separated IPv4/IPv6 addresses allowed for apex `A`/`AAAA` custom domain DNS verification on multi-IP or load-balanced deployments (overrides `PUBLIC_IP` when set). |
+| `CUSTOM_DOMAIN_REQUIRE_TXT` | `true` | Require `_doorking-verify.<domain>` DNS TXT ownership verification (`doorking-verify=<token>`) before promoting a custom domain to `verified`. Set to `false` only on single-operator servers to skip TXT checks. |
 | `EDGE_BIND_IP` | `0.0.0.0` | Host IP address where the `proxy` container binds HTTP/HTTPS ports (e.g., `0.0.0.0` or `127.0.0.1`). |
 | `EDGE_HTTP_PORT` | `80` | Host TCP port mapped to container port `80` on `proxy`. |
 | `EDGE_HTTPS_PORT` | `443` | Host TCP and UDP port mapped to container port `443` on `proxy` (TCP for HTTPS, UDP for HTTP/3). |
 | `TZ` | `UTC` (`.env.example` sets `America/Chicago`) | IANA timezone passed to `db`, `api`, `mcp`, and `proxy` for scheduled transfers, holiday rules, and camera logs. |
-| `DOORKING_ALLOW_WRITES` | `false` | Enables database write tools (`doorking_residents_write`, `doorking_codes_write`, `doorking_schedules_write`) on the `mcp` server when set to `true`. |
-| `DOORKING_ALLOW_PHYSICAL` | `false` | Enables live DKS Cloud hardware sync/transfer and physical relay trigger tools (`doorking_sync_execute`, `doorking_relay_control`) on the `mcp` server when set to `true`. |
+| `DOORKING_ALLOW_WRITES` | `false` | Enables working-copy staging and gate pull tools (`upsert_directory_entry`, `delete_directory_entry`, `update_board_setting_draft`, `discard_working_copy_changes`, `start_gate_pull`, `review_portal_request`) on the `mcp` server when set to `true`. |
+| `DOORKING_ALLOW_PHYSICAL` | `false` | Enables physical gate hardware tools (`send_to_gate`, `pulse_gate_relay`) on the `mcp` server when set to `true`. |
 | `VITE_FIREBASE_API_KEY` | *(empty)* | Optional Firebase Web API key baked into `web-ui` at image build time. Leave empty for a zero-telemetry build. |
 | `VITE_FIREBASE_AUTH_DOMAIN` | *(empty)* | Optional Firebase Auth domain build arg for `web-ui`. |
 | `VITE_FIREBASE_PROJECT_ID` | *(empty)* | Optional Firebase project ID build arg for `web-ui`. |
@@ -143,7 +161,7 @@ services:
 
 ### Mounting a custom `config.json`
 
-`doorking-api` stores operational configuration in PostgreSQL (`app_config`) and accepts environment variables, or you can supply a seed/override JSON file inside the `api` container by mounting it and setting `DOORKING_CONFIG=/data/config.json` as shown above.
+`doorking-api` reads optional platform-level settings (`email`, `android`, `push`) from `config.json` (plus environment variable overrides), while per-gate settings (custom domains, branding, OIDC SSO, per-gate outbound email, cameras, schedules, etc.) live in PostgreSQL. You can mount `config.json` into the `api` container and set `DOORKING_CONFIG=/data/config.json` via `docker-compose.override.yml` as shown above.
 
 ### Running behind an external reverse proxy
 
@@ -209,4 +227,16 @@ docker compose exec -T db pg_restore -U doorking -d doorking --clean --if-exists
 - **[`rouing/doorking-webui`](https://github.com/rouing/doorking-webui)** (`./web-ui`) — React 19 + Material UI v9 Progressive Web App
 - **[`rouing/doorking-mcp`](https://github.com/rouing/doorking-mcp)** (`./mcp`) — Remote Streamable HTTP Model Context Protocol (MCP) server with OAuth 2.1
 - **[`rouing/doorking-android`](https://github.com/rouing/doorking-android)** — Native Kotlin + Jetpack Compose Material 3 Expressive Android app & Wear OS companion
-- **[`rouing/doorking-win`](https://github.com/rouing/doorking-win)** — Native Windows 11 WinUI 3 + WebView2 desktop app
+- **[`rouing/doorking-win`](https://github.com/rouing/doorking-win)** — Native Windows 11 desktop app built with WinUI 3, Windows App SDK, and .NET 10
+
+## Contributing
+
+Issues and pull requests for Compose configuration, Caddy routing, and build orchestration are welcome in this repository. For application changes, open issues or pull requests in the respective submodule repository ([`doorking-api`](https://github.com/rouing/doorking-api), [`doorking-webui`](https://github.com/rouing/doorking-webui), or [`doorking-mcp`](https://github.com/rouing/doorking-mcp)).
+
+## Disclaimer
+
+DoorKing Gate Manager is an independent, unofficial open-source project and is not affiliated with, endorsed by, or sponsored by DoorKing, Inc. (DKS). All product and company names are trademarks or registered trademarks of their respective holders.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
