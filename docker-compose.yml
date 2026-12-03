@@ -40,6 +40,7 @@ services:
     environment:
       DATABASE_URL: postgres://doorking:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/doorking
       PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
+      EXTRA_PUBLIC_HOSTS: ${EXTRA_PUBLIC_HOSTS:-}
       TZ: ${TZ:-UTC}
       TRUST_PROXY: "true"
       FFMPEG_PATH: ffmpeg
@@ -68,8 +69,8 @@ services:
         condition: service_healthy
     environment:
       DOORKING_API_URL: http://api:8080
-      MCP_PUBLIC_URL: https://${PUBLIC_HOST:-localhost}
-      MCP_ALLOWED_HOSTS: ${PUBLIC_HOST:-localhost},localhost,127.0.0.1
+      MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-https://${PUBLIC_HOST:-localhost}}
+      MCP_ALLOWED_HOSTS: ${PUBLIC_HOST:-localhost},${EXTRA_PUBLIC_HOSTS:-},localhost,127.0.0.1
       MCP_CLIENTS_FILE: /data/oauth-clients.json
       DOORKING_ALLOW_WRITES: ${DOORKING_ALLOW_WRITES:-false}
       DOORKING_ALLOW_PHYSICAL: ${DOORKING_ALLOW_PHYSICAL:-false}
