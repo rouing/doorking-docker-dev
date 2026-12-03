@@ -13,7 +13,7 @@ Build-from-source Docker Compose deployment stack for DoorKing Gate Manager. It 
 
 All public traffic enters through the `proxy` container running **Caddy 2.10+**, which provides:
 
-- Automatic Let's Encrypt HTTPS certificate provisioning (`cert_issuer acme`).
+- Automatic Let's Encrypt HTTPS certificate provisioning (`cert_issuer acme`), plus zero-restart On-Demand TLS (`https:// { tls { on_demand } }`) gated by `http://api:8080/internal/caddy/ask` (`INTERNAL_HOSTS=api:8080`) for verified per-gate custom domains.
 - **TLS 1.3 with NIST FIPS 203 post-quantum hybrid key exchange (`X25519MLKEM768`)** and **HTTP/3 (QUIC)** enabled automatically when serving HTTPS.
 - Security response headers (`Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, and `Server` header removal).
 - Unbuffered streaming (`flush_interval -1`) on `/api` and `/mcp` routes for Server-Sent Events (SSE) live updates, MJPEG camera streams, and Streamable HTTP MCP transport.
@@ -62,12 +62,12 @@ cd doorking-docker-dev
 cp .env.example .env && chmod 600 .env
 ```
 
-Edit `.env` and set at minimum `POSTGRES_PASSWORD`, `PUBLIC_HOST`, and `CADDY_SITE`:
+Edit `.env` and set at minimum `POSTGRES_PASSWORD`, `PUBLIC_HOST`, and optionally `PUBLIC_IP` (for apex `A`/`AAAA` custom domain verification):
 
 ```dotenv
 POSTGRES_PASSWORD=replace-with-a-strong-random-password
 PUBLIC_HOST=gate.example.com
-CADDY_SITE=gate.example.com
+PUBLIC_IP=203.0.113.10
 TZ=America/Chicago
 ```
 
@@ -91,9 +91,15 @@ All environment variables supported in `.env.example`:
 
 | Variable | Default in `docker-compose.yml` | Description |
 |----------|---------------------------------|-------------|
-| `POSTGRES_PASSWORD` | *(required)* | Password for the PostgreSQL `doorking` role. `docker compose` exits with an error if unset. |
-| `PUBLIC_HOST` | `localhost` | Public hostname (without scheme) used for HTTPS certificates, WebAuthn RP ID, OIDC/SAML SSO callbacks, and MCP OAuth URLs (`MCP_PUBLIC_URL=https://${PUBLIC_HOST}`). |
-| `CADDY_SITE` | `${PUBLIC_HOST:-localhost}` | Site address block in `Caddyfile`. Defaults to `PUBLIC_HOST` for automatic Let's Encrypt HTTPS. Set to `:80` when running behind an upstream TLS-terminating reverse proxy. |
+| `POSTGRES_PASSWORD` | *(required)* | Password for the PostgreSQL `doorking` role (passed to `api` via discrete `PGHOST`/`PGPORT`/`PGDATABASE`/`PGUSER`/`PGPASSWORD` variables so any special characters work without URL-encoding; `DATABASE_URL` remains supported for external/managed PostgreSQL). `docker compose` exits with an error if unset. |
+| `PUBLIC_HOST` | `localhost` | Primary public hostname (without scheme) used for HTTPS certificates, WebAuthn RP ID, OIDC SSO callbacks, and MCP OAuth URLs (`MCP_PUBLIC_URL=https://${PUBLIC_HOST}`). |
+| `PUBLIC_IP` | *(empty)* | Public IPv4/IPv6 address of this host (e.g., `203.0.113.10`); automatically populates `server.customDomains.aTargets` for single-host apex `A`/`AAAA` custom domain DNS verification. |
+| `CUSTOM_DOMAINS_ENABLED` | `true` | Enable per-gate custom domain bindings (`gate_domains`) and **System Settings → Custom Domain** (`true` / `false`). |
+| `CUSTOM_DOMAIN_CNAME_TARGET` | *(defaults to `PUBLIC_HOST`)* | Optional override for the expected CNAME target hostname checked during per-gate custom domain DNS verification (defaults to `PUBLIC_HOST`). |
+| `CUSTOM_DOMAIN_A_TARGETS` | *(defaults to `PUBLIC_IP`)* | Optional comma-separated IPv4/IPv6 addresses allowed for apex/A/AAAA custom domain DNS verification on multi-IP or load-balanced deployments (overrides `PUBLIC_IP` when set). |
+| `CUSTOM_DOMAIN_REQUIRE_TXT` | `true` | Require `_doorking-verify.<domain>` DNS TXT ownership verification (`doorking-verify=<token>`) before promoting a custom domain to `verified`. |
+| `CADDY_SITE` | `${PUBLIC_HOST:-localhost}` | Optional override for the site address block in `Caddyfile` (defaults to `PUBLIC_HOST` for automatic Let's Encrypt HTTPS). Set to `:80` when running behind an upstream TLS-terminating reverse proxy. |
+| `MCP_PUBLIC_URL` | `https://${PUBLIC_HOST:-localhost}` | Explicit external HTTPS issuer URL advertised by the `mcp` service in `/.well-known/oauth-*` metadata. |
 | `EDGE_BIND_IP` | `0.0.0.0` | Host IP address where the `proxy` container binds HTTP/HTTPS ports (e.g., `0.0.0.0` or `127.0.0.1`). |
 | `EDGE_HTTP_PORT` | `80` | Host TCP port mapped to container port `80` on `proxy`. |
 | `EDGE_HTTPS_PORT` | `443` | Host TCP and UDP port mapped to container port `443` on `proxy` (TCP for HTTPS, UDP for HTTP/3). |

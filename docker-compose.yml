@@ -38,12 +38,16 @@ services:
         condition: service_healthy
     stop_grace_period: 330s
     environment:
-      DATABASE_URL: postgres://doorking:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/doorking
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: doorking
+      PGUSER: doorking
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
-      EXTRA_PUBLIC_HOSTS: ${EXTRA_PUBLIC_HOSTS:-}
       INTERNAL_HOSTS: api:8080
       CUSTOM_DOMAINS_ENABLED: ${CUSTOM_DOMAINS_ENABLED:-true}
       CUSTOM_DOMAIN_CNAME_TARGET: ${CUSTOM_DOMAIN_CNAME_TARGET:-}
+      PUBLIC_IP: ${PUBLIC_IP:-}
       CUSTOM_DOMAIN_A_TARGETS: ${CUSTOM_DOMAIN_A_TARGETS:-}
       CUSTOM_DOMAIN_REQUIRE_TXT: ${CUSTOM_DOMAIN_REQUIRE_TXT:-true}
       TZ: ${TZ:-UTC}
@@ -75,7 +79,7 @@ services:
     environment:
       DOORKING_API_URL: http://api:8080
       MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-https://${PUBLIC_HOST:-localhost}}
-      MCP_ALLOWED_HOSTS: ${PUBLIC_HOST:-localhost},${EXTRA_PUBLIC_HOSTS:-},localhost,127.0.0.1
+      MCP_ALLOWED_HOSTS: ${PUBLIC_HOST:-localhost},localhost,127.0.0.1
       MCP_CLIENTS_FILE: /data/oauth-clients.json
       DOORKING_ALLOW_WRITES: ${DOORKING_ALLOW_WRITES:-false}
       DOORKING_ALLOW_PHYSICAL: ${DOORKING_ALLOW_PHYSICAL:-false}
