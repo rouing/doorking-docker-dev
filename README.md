@@ -2,17 +2,18 @@
   <img src="docs/icon.png" alt="DoorKing Gate Manager" width="96" />
   <h1>DoorKing Gate Manager — Docker Stack (Build from Source)</h1>
   <p><em>Build-from-source Docker Compose stack tracking <code>api</code>, <code>web-ui</code>, and <code>mcp</code> as Git submodules with PostgreSQL 18 and Caddy 2 (Post-Quantum TLS 1.3).</em></p>
-
   <p>
-    <a href="https://github.com/rouing/doorking-docker-dev/commits/main"><img src="https://img.shields.io/github/last-commit/rouing/doorking-docker-dev?style=flat-square&color=0078D4" alt="Last Commit" /></a>
+    <a href="https://github.com/rouing/doorking-docker-dev/tags"><img src="https://img.shields.io/github/v/tag/rouing/doorking-docker-dev?style=flat-square&label=version&color=0078D4" alt="Version" /></a>
     <a href="#architecture--same-origin-routing"><img src="https://img.shields.io/badge/submodules-api%20%C2%B7%20web--ui%20%C2%B7%20mcp-0078D4?style=flat-square&logo=git&logoColor=white" alt="Submodules" /></a>
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/rouing/doorking-docker-dev?style=flat-square&color=blue" alt="License" /></a>
+    <a href="https://github.com/rouing/doorking-docker-dev/commits/main"><img src="https://img.shields.io/github/last-commit/rouing/doorking-docker-dev?style=flat-square&color=555555" alt="Last Commit" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/rouing/doorking-docker-dev?style=flat-square&color=blue" alt="License: MIT" /></a>
   </p>
   <p>
     <img src="https://img.shields.io/badge/Docker%20Compose-v2-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose v2" />
     <img src="https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat-square&logo=postgresql&logoColor=white" alt="PostgreSQL 18" />
-    <img src="https://img.shields.io/badge/Caddy-2%20%C2%B7%20PQ%20TLS%201.3-1F88C0?style=flat-square&logo=caddy&logoColor=white" alt="Caddy 2" />
+    <img src="https://img.shields.io/badge/Caddy-2%20%C2%B7%20PQ%20TLS%201.3-1F88C0?style=flat-square&logo=caddy&logoColor=white" alt="Caddy 2 PQ TLS 1.3" />
     <img src="https://img.shields.io/badge/Build-From%20Source-555555?style=flat-square" alt="Build From Source" />
+    <img src="https://img.shields.io/badge/Arch-ARM64%20%C2%B7%20x64-0078D4?style=flat-square" alt="Arch ARM64 · x64" />
   </p>
 </div>
 
