@@ -1,0 +1,9 @@
+[submodule "api"]
+	path = api
+	url = https://github.com/rouing/doorking-api.git
+[submodule "web-ui"]
+	path = web-ui
+	url = https://github.com/rouing/doorking-webui.git
+[submodule "mcp"]
+	path = mcp
+	url = https://github.com/rouing/doorking-mcp.git

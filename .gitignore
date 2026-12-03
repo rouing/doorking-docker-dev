@@ -1,0 +1,19 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Host-specific deployment overrides & runtime data
+docker-compose.override.yml
+docker-compose.prod.yml
+Caddyfile.prod
+config.json
+doorking.key
+media/
+logs/
+google-play/
+mcp-data/
+backups/
+*.sql
+*.dump
+*.bak

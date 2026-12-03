@@ -1,0 +1,104 @@
+# DoorKing Gate Manager — Build-from-Source Docker Stack (with Git Submodules)
+#
+# Services:
+#   db     - PostgreSQL 18 (postgres:18-alpine)
+#   api    - Headless REST API + DKS Cloud worker (built from ./api submodule)
+#   web-ui - Static React + MUI PWA (built from ./web-ui submodule)
+#   mcp    - Remote Streamable HTTP MCP + OAuth 2.1 server (built from ./mcp submodule)
+#   proxy  - Same-Origin Caddy 2.10+ reverse proxy with automatic HTTPS & PQC TLS (X25519MLKEM768)
+#
+# Quick start:
+#   git clone --recurse-submodules https://github.com/rouing/doorking-docker-dev.git
+#   cp .env.example .env && chmod 600 .env   # edit POSTGRES_PASSWORD & PUBLIC_HOST
+#   docker compose up -d --build
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: doorking
+      POSTGRES_USER: doorking
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U doorking -d doorking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./api
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    stop_grace_period: 330s
+    environment:
+      DATABASE_URL: postgres://doorking:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/doorking
+      PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
+      TZ: ${TZ:-UTC}
+      TRUST_PROXY: "true"
+      FFMPEG_PATH: ffmpeg
+    volumes:
+      - doorking-data:/data
+
+  web-ui:
+    build:
+      context: ./web-ui
+      args:
+        VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
+        VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:-}
+        VITE_FIREBASE_PROJECT_ID: ${VITE_FIREBASE_PROJECT_ID:-}
+        VITE_FIREBASE_STORAGE_BUCKET: ${VITE_FIREBASE_STORAGE_BUCKET:-}
+        VITE_FIREBASE_MESSAGING_SENDER_ID: ${VITE_FIREBASE_MESSAGING_SENDER_ID:-}
+        VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:-}
+        VITE_FIREBASE_MEASUREMENT_ID: ${VITE_FIREBASE_MEASUREMENT_ID:-}
+    restart: unless-stopped
+
+  mcp:
+    build:
+      context: ./mcp
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DOORKING_API_URL: http://api:8080
+      MCP_PUBLIC_URL: https://${PUBLIC_HOST:-localhost}
+      MCP_ALLOWED_HOSTS: ${PUBLIC_HOST:-localhost},localhost,127.0.0.1
+      MCP_CLIENTS_FILE: /data/oauth-clients.json
+      DOORKING_ALLOW_WRITES: ${DOORKING_ALLOW_WRITES:-false}
+      DOORKING_ALLOW_PHYSICAL: ${DOORKING_ALLOW_PHYSICAL:-false}
+      TZ: ${TZ:-UTC}
+    volumes:
+      - mcp-data:/data
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - api
+      - web-ui
+      - mcp
+    environment:
+      CADDY_SITE: ${CADDY_SITE:-${PUBLIC_HOST:-localhost}}
+      TZ: ${TZ:-UTC}
+    ports:
+      - "${EDGE_BIND_IP:-0.0.0.0}:${EDGE_HTTP_PORT:-80}:80"
+      - "${EDGE_BIND_IP:-0.0.0.0}:${EDGE_HTTPS_PORT:-443}:443"
+      - "${EDGE_BIND_IP:-0.0.0.0}:${EDGE_HTTPS_PORT:-443}:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  pgdata:
+  doorking-data:
+  mcp-data:
+  caddy-data:
+  caddy-config:
