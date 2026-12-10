@@ -53,6 +53,7 @@ services:
       TZ: ${TZ:-UTC}
       TRUST_PROXY: "true"
       FFMPEG_PATH: ffmpeg
+      DKS_SEND_OLD_STAMP: ${DKS_SEND_OLD_STAMP:-}
     volumes:
       - doorking-data:/data
 
