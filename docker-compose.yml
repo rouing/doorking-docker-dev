@@ -54,6 +54,7 @@ services:
       TRUST_PROXY: "true"
       FFMPEG_PATH: ffmpeg
       DKS_SEND_OLD_STAMP: ${DKS_SEND_OLD_STAMP:-}
+      BRIDGE_ENABLED: ${BRIDGE_ENABLED:-true}
     volumes:
       - doorking-data:/data
 
