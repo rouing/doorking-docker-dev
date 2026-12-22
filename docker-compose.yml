@@ -32,6 +32,8 @@ services:
   api:
     build:
       context: ./api
+      secrets:
+        - npmrc
     restart: unless-stopped
     depends_on:
       db:
@@ -63,6 +65,8 @@ services:
   web-ui:
     build:
       context: ./web-ui
+      secrets:
+        - npmrc
       args:
         VITE_FIREBASE_API_KEY: ${VITE_FIREBASE_API_KEY:-}
         VITE_FIREBASE_AUTH_DOMAIN: ${VITE_FIREBASE_AUTH_DOMAIN:-}
@@ -109,6 +113,10 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+
+secrets:
+  npmrc:
+    file: ${NPMRC_FILE:-~/.npmrc}
 
 volumes:
   pgdata:
