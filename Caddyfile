@@ -1,9 +1,11 @@
 # DoorKing Gate Manager — Same-Origin Reverse Proxy (Caddy 2.10+)
 #
 # Routes:
-#   /api/*, /.well-known/assetlinks.json, /download, /help, /privacy -> api:8080
-#   /mcp*, OAuth 2.1 metadata & endpoints                           -> mcp:8081
-#   /*                                                              -> web-ui:8080
+#   /internal*                                                                 -> 404
+#   /api/*, /.well-known/assetlinks.json, OAuth 2.1 AS endpoints,
+#   /download, /help, /privacy                                                 -> api:8080
+#   /mcp*, /.well-known/oauth-protected-resource*                              -> mcp:8081
+#   /*                                                                         -> web-ui:8080
 #
 # Caddy 2.10+ enables TLS 1.3 with NIST FIPS 203 post-quantum hybrid key exchange
 # (X25519MLKEM768) and HTTP/3 automatically when serving HTTPS.
@@ -29,15 +31,21 @@
 		-Server
 	}
 
-	@api path /api /api/* /.well-known/assetlinks.json /download /help /privacy
+	@internal path /internal /internal/*
+	handle @internal {
+		respond 404
+	}
+
+	@api path /api /api/* /.well-known/assetlinks.json /.well-known/oauth-authorization-server /authorize /token /register /revoke /oauth/* /download /help /privacy
 	handle @api {
 		reverse_proxy api:8080 {
 			# Required for SSE live updates and MJPEG camera streaming.
 			flush_interval -1
+			stream_close_delay 5m
 		}
 	}
 
-	@mcp path /mcp /mcp/* /.well-known/oauth-authorization-server /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/* /authorize /token /register /revoke /oauth/*
+	@mcp path /mcp /mcp/* /.well-known/oauth-protected-resource /.well-known/oauth-protected-resource/*
 	handle @mcp {
 		reverse_proxy mcp:8081 {
 			# Required for Streamable HTTP SSE transport.

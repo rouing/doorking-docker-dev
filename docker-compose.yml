@@ -2,10 +2,10 @@
 #
 # Services:
 #   db     - PostgreSQL 18 (postgres:18-alpine)
-#   api    - Headless REST API + DKS Cloud worker (built from ./api submodule)
-#   web-ui - Static React + MUI PWA (built from ./web-ui submodule)
-#   mcp    - Remote Streamable HTTP MCP + OAuth 2.1 server (built from ./mcp submodule)
-#   proxy  - Same-Origin Caddy 2.10+ reverse proxy with automatic HTTPS & PQC TLS (X25519MLKEM768)
+#   api    - Headless REST API + OAuth 2.1 AS + DKS Cloud worker (built from ./api submodule)
+#   web-ui - Static React + Material 3 PWA (built from ./web-ui submodule)
+#   mcp    - Remote Streamable HTTP MCP v2 thin Resource Server (built from ./mcp submodule)
+#   proxy  - Same-Origin Caddy 2.11+ reverse proxy with automatic HTTPS & PQC TLS (X25519MLKEM768)
 #
 # Quick start:
 #   git clone --recurse-submodules https://github.com/rouing/doorking-docker-dev.git
@@ -14,7 +14,7 @@
 
 services:
   db:
-    image: postgres:18-alpine
+    image: postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5
     restart: unless-stopped
     environment:
       POSTGRES_DB: doorking
@@ -93,16 +93,13 @@ services:
       DOORKING_API_URL: http://api:8080
       MCP_PUBLIC_URL: ${MCP_PUBLIC_URL:-https://${PUBLIC_HOST:-localhost}}
       MCP_ALLOWED_HOSTS: ${PUBLIC_HOST:-localhost},localhost,127.0.0.1
-      MCP_CLIENTS_FILE: /data/oauth-clients.json
       MCP_TRUST_PROXY: ${MCP_TRUST_PROXY:-true}
       DOORKING_ALLOW_WRITES: ${DOORKING_ALLOW_WRITES:-false}
       DOORKING_ALLOW_PHYSICAL: ${DOORKING_ALLOW_PHYSICAL:-false}
       TZ: ${TZ:-UTC}
-    volumes:
-      - mcp-data:/data
 
   proxy:
-    image: caddy:2-alpine
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     restart: unless-stopped
     depends_on:
       - api
@@ -127,6 +124,5 @@ secrets:
 volumes:
   pgdata:
   doorking-data:
-  mcp-data:
   caddy-data:
   caddy-config:
