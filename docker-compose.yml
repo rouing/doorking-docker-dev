@@ -3,6 +3,7 @@
 # Services:
 #   db     - PostgreSQL 18 (postgres:18-alpine)
 #   api    - Headless REST API + OAuth 2.1 AS + DKS Cloud worker (built from ./api submodule)
+#   cloud  - Optional DK Cloud browser sidecar (--profile cloud, built from ./doorking-cloud)
 #   web-ui - Static React + Material 3 PWA (built from ./web-ui submodule)
 #   mcp    - Remote Streamable HTTP MCP v2 thin Resource Server (built from ./mcp submodule)
 #   proxy  - Same-Origin Caddy 2.11+ reverse proxy with automatic HTTPS & PQC TLS (X25519MLKEM768)
@@ -28,6 +29,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - default
 
   api:
     build:
@@ -64,8 +67,49 @@ services:
       ALEXA_REDIRECT_URIS: ${ALEXA_REDIRECT_URIS:-}
       ALEXA_LWA_CLIENT_ID: ${ALEXA_LWA_CLIENT_ID:-}
       ALEXA_LWA_CLIENT_SECRET: ${ALEXA_LWA_CLIENT_SECRET:-}
+      CLOUD_SIDECAR_URL: ${CLOUD_SIDECAR_URL:-}
+      CLOUD_SIDECAR_TOKEN: ${CLOUD_SIDECAR_TOKEN:-}
+      CLOUD_GRID_READ_TIMEOUT_MS: ${CLOUD_GRID_READ_TIMEOUT_MS:-}
+      CLOUD_APPLY_STEP_TIMEOUT_MS: ${CLOUD_APPLY_STEP_TIMEOUT_MS:-}
+      CLOUD_CARD_NOTES_OWNER_TIMEOUT_MS: ${CLOUD_CARD_NOTES_OWNER_TIMEOUT_MS:-}
+      CLOUD_TRIGGER_TIMEOUT_MS: ${CLOUD_TRIGGER_TIMEOUT_MS:-}
     volumes:
       - doorking-data:/data
+    networks:
+      - default
+      - cloud-internal
+
+  cloud:
+    build:
+      context: ./doorking-cloud
+    profiles: ["cloud"]
+    restart: unless-stopped
+    stop_grace_period: 330s
+    shm_size: "512m"
+    init: true
+    security_opt:
+      - seccomp=./doorking-cloud/seccomp.json
+    environment:
+      # Validated at startup by assertValidSidecarToken; Compose interpolates inactive profiles too.
+      CLOUD_SIDECAR_TOKEN: ${CLOUD_SIDECAR_TOKEN:-}
+      CLOUD_MAX_SESSIONS: ${CLOUD_MAX_SESSIONS:-8}
+      CLOUD_SESSION_IDLE_MS: ${CLOUD_SESSION_IDLE_MS:-600000}
+      TZ: ${TZ:-UTC}
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:8090/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+    networks:
+      - cloud-internal
+      - cloud-egress
 
   web-ui:
     build:
@@ -81,6 +125,8 @@ services:
         VITE_FIREBASE_APP_ID: ${VITE_FIREBASE_APP_ID:-}
         VITE_FIREBASE_MEASUREMENT_ID: ${VITE_FIREBASE_MEASUREMENT_ID:-}
     restart: unless-stopped
+    networks:
+      - default
 
   mcp:
     build:
@@ -97,6 +143,8 @@ services:
       DOORKING_ALLOW_WRITES: ${DOORKING_ALLOW_WRITES:-false}
       DOORKING_ALLOW_PHYSICAL: ${DOORKING_ALLOW_PHYSICAL:-false}
       TZ: ${TZ:-UTC}
+    networks:
+      - default
 
   proxy:
     image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -116,6 +164,14 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data
       - caddy-config:/config
+    networks:
+      - default
+
+networks:
+  default:
+  cloud-internal:
+    internal: true
+  cloud-egress:
 
 secrets:
   npmrc:
