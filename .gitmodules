@@ -9,5 +9,4 @@
 	url = https://github.com/rouing/doorking-mcp.git
 [submodule "doorking-cloud"]
 	path = doorking-cloud
-	url = git@github.com:rouing/doorking-cloud.git
-	update = none
+	url = https://github.com/rouing/doorking-cloud.git

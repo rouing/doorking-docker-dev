@@ -75,7 +75,7 @@ cd doorking-docker-dev
 
 *(If you already cloned without `--recurse-submodules`, run `git submodule update --init --recursive`.)*
 
-The optional `doorking-cloud` submodule (Compose profile `cloud`) is a private repository and is skipped by these commands; the stack runs without it. If you have access, fetch it with `git submodule update --init --checkout doorking-cloud`.
+The `doorking-cloud` submodule is only built and started with the Compose profile `cloud`; the stack runs without it.
 
 ### 2. Configure `.env`
 
@@ -186,7 +186,7 @@ If you already terminate TLS upstream (for example, on an existing Caddy, nginx,
 To pull the latest tracked branch commits across `api/`, `web-ui/`, and `mcp/` and rebuild the containers:
 
 ```bash
-git submodule update --remote --merge api web-ui mcp && docker compose up -d --build
+git submodule update --remote --merge && docker compose up -d --build
 ```
 
 Note: `api` sets `stop_grace_period: 330s` so any in-progress DoorKing modem transfer can finish cleanly before the container stops.
