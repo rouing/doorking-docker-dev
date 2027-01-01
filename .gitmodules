@@ -10,3 +10,4 @@
 [submodule "doorking-cloud"]
 	path = doorking-cloud
 	url = git@github.com:rouing/doorking-cloud.git
+	update = none

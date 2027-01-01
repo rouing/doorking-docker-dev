@@ -75,6 +75,8 @@ cd doorking-docker-dev
 
 *(If you already cloned without `--recurse-submodules`, run `git submodule update --init --recursive`.)*
 
+The optional `doorking-cloud` submodule (Compose profile `cloud`) is a private repository and is skipped by these commands; the stack runs without it. If you have access, fetch it with `git submodule update --init --checkout doorking-cloud`.
+
 ### 2. Configure `.env`
 
 ```bash
