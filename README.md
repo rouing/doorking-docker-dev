@@ -186,7 +186,7 @@ If you already terminate TLS upstream (for example, on an existing Caddy, nginx,
 To pull the latest tracked branch commits across `api/`, `web-ui/`, and `mcp/` and rebuild the containers:
 
 ```bash
-git submodule update --remote --merge && docker compose up -d --build
+git submodule update --remote --merge api web-ui mcp && docker compose up -d --build
 ```
 
 Note: `api` sets `stop_grace_period: 330s` so any in-progress DoorKing modem transfer can finish cleanly before the container stops.
